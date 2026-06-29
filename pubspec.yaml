@@ -13,8 +13,6 @@ topics:
   - notifications
   - android
   - background-service
-  - http
-  - sync
   - gps
   - driver-behaviour
 
