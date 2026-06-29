@@ -5,6 +5,29 @@ All notable changes to `notification_sync_kit` will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.4.0 — 2026-06-29
+
+### Breaking changes
+- **`bearerToken` → `internalToken`** in `NotificationUploader` constructor.
+  The auth header has changed from `Authorization: Bearer <token>` to
+  `x-internal-token: <token>` to match the backend API contract.
+- **`setBearerToken()` → `setInternalToken()`** — runtime token update method renamed accordingly.
+
+### Added
+- **Package allowlist** (`watchedPackages`) — only notifications from the four
+  monitored ride-hailing apps (`com.ubercab.driver`, `com.olacabs.captain`,
+  `com.rapido.captain`, `com.sinet.indriver`) are captured. All others are
+  silently dropped at the listener level.
+- **`notificationStream` constructor parameter** on `NotificationListenerController`
+  — inject a custom stream to drive the controller in debug builds or tests
+  without needing real app notifications.
+- **`startForTesting()`** on `NotificationListenerController` — starts the
+  listener without checking Android notification permission, for use with an
+  injected stream.
+
+### Fixed
+- `watchedPackages` exported from the barrel file for use in host apps.
+
 ## 0.2.0 — 2026-05-25
 
 ### Breaking changes

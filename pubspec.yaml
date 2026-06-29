@@ -1,10 +1,10 @@
 name: notification_sync_kit
 description: >-
   Capture Android notifications, persist them to a local queue, and sync them
-  to your server via HTTP with Bearer token auth and automatic retry.
-  Enriches each notification with GPS speed, location, and driver interaction
-  type (OPENED, DISMISSED, REPLIED, IGNORED) for driver behaviour analysis.
-version: 0.3.0
+  to your server via HTTP with automatic retry. Enriches each notification with
+  GPS speed, location, and driver interaction type (OPENED, DISMISSED, REPLIED,
+  IGNORED) for driver behaviour analysis.
+version: 0.4.0
 homepage: https://github.com/kshitijraj-06/notification_sync_kit
 repository: https://github.com/kshitijraj-06/notification_sync_kit
 issue_tracker: https://github.com/kshitijraj-06/notification_sync_kit/issues

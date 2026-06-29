@@ -33,8 +33,6 @@
 /// });
 /// await controller.startIfGranted();
 /// ```
-library notification_sync_kit;
-
 export 'src/logging.dart';
 export 'src/models/notification_record.dart';
 export 'src/services/interaction_detector.dart';

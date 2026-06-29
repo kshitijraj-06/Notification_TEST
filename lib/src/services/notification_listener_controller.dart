@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:logging/logging.dart';
 import 'package:notification_listener_service/notification_listener_service.dart';
@@ -56,7 +55,7 @@ class _PendingEntry {
 class NotificationListenerController {
   NotificationListenerController({
     InteractionDetector? interactionDetector,
-    @visibleForTesting Stream<dynamic>? notificationStream,
+    Stream<dynamic>? notificationStream,
   }) : _interactionDetector = interactionDetector ?? InteractionDetector(),
        _injectedStream = notificationStream;
 
@@ -107,9 +106,8 @@ class NotificationListenerController {
   }
 
   /// Starts the listener without checking Android permission.
-  /// For use in unit tests only — inject a [notificationStream] via the
-  /// constructor to feed synthetic events.
-  @visibleForTesting
+  /// Use this when a [notificationStream] has been injected via the constructor
+  /// (e.g. in debug builds or unit tests) to feed synthetic events.
   void startForTesting() => _startForwarding();
 
   Future<void> _handleEvent(dynamic event) async {

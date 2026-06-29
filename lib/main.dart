@@ -23,7 +23,6 @@ class _FakeEvent {
     this.title = '',
     this.content = '',
     this.canReply = false,
-    this.haveExtraPicture = false,
   });
   final String packageName;
   final String id;
@@ -31,7 +30,8 @@ class _FakeEvent {
   final String title;
   final String content;
   final bool canReply;
-  final bool haveExtraPicture;
+  // Required by NotificationRecord.fromServiceEvent; always false for fake events.
+  final bool haveExtraPicture = false;
 }
 
 const _kTestEvents = [
