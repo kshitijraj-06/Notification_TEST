@@ -5,9 +5,9 @@ description: >-
   Enriches each notification with GPS speed, location, and driver interaction
   type (OPENED, DISMISSED, REPLIED, IGNORED) for driver behaviour analysis.
 version: 0.2.0
-homepage: https://github.com/kshitijranjan/notification_sync_kit
-repository: https://github.com/kshitijranjan/notification_sync_kit
-issue_tracker: https://github.com/kshitijranjan/notification_sync_kit/issues
+homepage: https://github.com/kshitijraj-06/notification_sync_kit
+repository: https://github.com/kshitijraj-06/notification_sync_kit
+issue_tracker: https://github.com/kshitijraj-06/notification_sync_kit/issues
 
 topics:
   - notifications

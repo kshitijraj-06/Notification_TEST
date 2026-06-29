@@ -69,7 +69,7 @@ class _NotificationHomePageState extends State<NotificationHomePage> {
 
     _uploader = NotificationUploader(
       endpoint: _config.endpoint,
-      bearerToken: _config.token,
+      internalToken: _config.token,
     );
 
     _syncManager = NotificationSyncManager(
@@ -112,7 +112,7 @@ class _NotificationHomePageState extends State<NotificationHomePage> {
   /// updated endpoint and token to the running uploader without restarting.
   void _onSettingsSaved() {
     _uploader.setEndpoint(_config.endpoint);
-    _uploader.setBearerToken(_config.token);
+    _uploader.setInternalToken(_config.token);
     setState(() {
       _status = _config.isConfigured
           ? 'Settings updated — uploads active.'

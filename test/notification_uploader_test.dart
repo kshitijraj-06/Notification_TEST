@@ -67,23 +67,23 @@ void main() {
       uploader.dispose();
     });
 
-    test('sends Authorization header when bearerToken is provided', () async {
+    test('sends x-internal-token header when internalToken is provided', () async {
       http.Request? captured;
       final uploader = NotificationUploader(
         endpoint: 'https://test.example.com/notifications',
-        bearerToken: 'my-secret-token',
+        internalToken: 'my-secret-token',
         httpClient: MockClient((req) async {
           captured = req;
           return http.Response('ok', 200);
         }),
       );
       await uploader.upload(_record());
-      expect(captured?.headers['Authorization'], 'Bearer my-secret-token');
+      expect(captured?.headers['x-internal-token'], 'my-secret-token');
       uploader.dispose();
     });
 
     test(
-      'does NOT send Authorization header when bearerToken is absent',
+      'does NOT send x-internal-token header when internalToken is absent',
       () async {
         http.Request? captured;
         final uploader = NotificationUploader(
@@ -94,7 +94,7 @@ void main() {
           }),
         );
         await uploader.upload(_record());
-        expect(captured?.headers.containsKey('Authorization'), isFalse);
+        expect(captured?.headers.containsKey('x-internal-token'), isFalse);
         uploader.dispose();
       },
     );

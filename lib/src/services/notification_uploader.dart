@@ -9,13 +9,13 @@ final _log = Logger('notification_sync_kit.uploader');
 
 /// Uploads individual [NotificationRecord]s to a remote HTTP endpoint as JSON.
 ///
-/// Every request includes a `Content-Type: application/json` header. If a
-/// [bearerToken] is provided it is sent as `Authorization: Bearer <token>`.
+/// Every request includes a `Content-Type: application/json` header. If an
+/// [internalToken] is provided it is sent as `x-internal-token: <token>`.
 ///
 /// ```dart
 /// final uploader = NotificationUploader(
 ///   endpoint: 'https://api.example.com/notifications',
-///   bearerToken: 'my-secret-token',
+///   internalToken: 'my-secret-token',
 /// );
 /// final success = await uploader.upload(record);
 /// ```
@@ -26,14 +26,14 @@ class NotificationUploader {
   /// internal [http.Client] will be created automatically.
   NotificationUploader({
     required String endpoint,
-    String? bearerToken,
+    String? internalToken,
     http.Client? httpClient,
   }) : _endpoint = endpoint,
-       _bearerToken = bearerToken,
+       _internalToken = internalToken,
        _client = httpClient ?? http.Client();
 
   String _endpoint;
-  String? _bearerToken;
+  String? _internalToken;
   final http.Client _client;
 
   /// Updates the target endpoint URL at runtime.
@@ -42,16 +42,16 @@ class NotificationUploader {
     _endpoint = endpoint;
   }
 
-  /// Updates the Bearer token used for authentication at runtime.
-  void setBearerToken(String token) {
-    _log.fine('Bearer token updated.');
-    _bearerToken = token;
+  /// Updates the internal token used for authentication at runtime.
+  void setInternalToken(String token) {
+    _log.fine('Internal token updated.');
+    _internalToken = token;
   }
 
   Map<String, String> get _headers => <String, String>{
     'Content-Type': 'application/json',
-    if (_bearerToken != null && _bearerToken!.isNotEmpty)
-      'Authorization': 'Bearer $_bearerToken',
+    if (_internalToken != null && _internalToken!.isNotEmpty)
+      'x-internal-token': _internalToken!,
   };
 
   /// POSTs [record] as JSON to the configured endpoint.

@@ -67,7 +67,7 @@ class _NotificationHomePageState extends State<NotificationHomePage> {
 
     _uploader = NotificationUploader(
       endpoint: _kEndpoint,
-      bearerToken: _kBearerToken,
+      internalToken: _kBearerToken,
     );
 
     _syncManager = NotificationSyncManager(
