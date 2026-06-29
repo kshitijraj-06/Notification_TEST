@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:logging/logging.dart';
 import 'package:notification_listener_service/notification_listener_service.dart';
@@ -8,6 +9,15 @@ import '../models/notification_record.dart';
 import 'interaction_detector.dart';
 
 final _log = Logger('notification_sync_kit.controller');
+
+/// The set of Android package names whose notifications are captured and
+/// uploaded. All other packages are silently ignored.
+const Set<String> watchedPackages = {
+  'com.ubercab.driver',   // Uber Driver
+  'com.olacabs.captain',  // Ola Captain
+  'com.rapido.captain',   // Rapido Captain
+  'com.sinet.indriver',   // InDrive
+};
 
 /// Holds the in-flight state for a notification that has been posted but
 /// not yet removed.
@@ -44,10 +54,14 @@ class _PendingEntry {
 /// await controller.startIfGranted();
 /// ```
 class NotificationListenerController {
-  NotificationListenerController({InteractionDetector? interactionDetector})
-      : _interactionDetector = interactionDetector ?? InteractionDetector();
+  NotificationListenerController({
+    InteractionDetector? interactionDetector,
+    @visibleForTesting Stream<dynamic>? notificationStream,
+  }) : _interactionDetector = interactionDetector ?? InteractionDetector(),
+       _injectedStream = notificationStream;
 
   final InteractionDetector _interactionDetector;
+  final Stream<dynamic>? _injectedStream;
 
   final StreamController<NotificationRecord> _controller =
       StreamController<NotificationRecord>.broadcast();
@@ -85,14 +99,26 @@ class NotificationListenerController {
   }
 
   void _startForwarding() {
-    _sourceSub ??=
-        NotificationListenerService.notificationsStream.listen((event) async {
+    final source =
+        _injectedStream ?? NotificationListenerService.notificationsStream;
+    _sourceSub ??= source.listen((event) async {
       await _handleEvent(event);
     });
   }
 
+  /// Starts the listener without checking Android permission.
+  /// For use in unit tests only — inject a [notificationStream] via the
+  /// constructor to feed synthetic events.
+  @visibleForTesting
+  void startForTesting() => _startForwarding();
+
   Future<void> _handleEvent(dynamic event) async {
     final packageName = (event.packageName as Object?)?.toString().trim() ?? '';
+
+    if (!watchedPackages.contains(packageName)) {
+      _log.fine('Ignoring notification from $packageName — not in allowlist.');
+      return;
+    }
     final eventId = event.id?.toString() ?? '';
     final pendingKey = '$packageName|$eventId';
     final hasRemoved = event.hasRemoved == true;

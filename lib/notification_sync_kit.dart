@@ -39,7 +39,8 @@ export 'src/logging.dart';
 export 'src/models/notification_record.dart';
 export 'src/services/interaction_detector.dart';
 export 'src/services/notification_config.dart';
-export 'src/services/notification_listener_controller.dart';
+export 'src/services/notification_listener_controller.dart'
+    show NotificationListenerController, watchedPackages;
 export 'src/services/notification_queue_store.dart';
 export 'src/services/notification_sync_manager.dart';
 export 'src/services/notification_uploader.dart';

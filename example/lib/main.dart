@@ -9,6 +9,61 @@ const String _kEndpoint = 'https://your-api.example.com/notifications';
 const String _kBearerToken = 'YOUR_BEARER_TOKEN_HERE';
 // ────────────────────────────────────────────────────────────────────────────
 
+// ─── Fake event for debug injection ─────────────────────────────────────────
+class _FakeEvent {
+  _FakeEvent({
+    required this.packageName,
+    required this.id,
+    required this.hasRemoved,
+    this.title = '',
+    this.content = '',
+    this.canReply = false,
+    this.haveExtraPicture = false,
+  });
+  final String packageName;
+  final String id;
+  final bool hasRemoved;
+  final String title;
+  final String content;
+  final bool canReply;
+  final bool haveExtraPicture;
+}
+
+// Sample payloads for each monitored app.
+const _kTestEvents = [
+  {
+    'label': 'Uber — Trip Request',
+    'package': 'com.ubercab.driver',
+    'title': 'New Trip Request',
+    'text': 'Pickup: Connaught Place → Drop: IGI Airport',
+  },
+  {
+    'label': 'Ola — Ride Request',
+    'package': 'com.olacabs.captain',
+    'title': 'New Ride Request',
+    'text': '3.2 km away — Sector 18, Noida',
+  },
+  {
+    'label': 'Rapido — Passenger Message',
+    'package': 'com.rapido.captain',
+    'title': 'Passenger',
+    'text': 'I am at the main gate',
+    'canReply': true,
+  },
+  {
+    'label': 'InDrive — Ride Offer',
+    'package': 'com.sinet.indriver',
+    'title': 'New Ride Offer',
+    'text': '₹280 — Dwarka Sec 21 → Gurgaon Cyber City',
+  },
+  {
+    'label': '🚫 WhatsApp (should be blocked)',
+    'package': 'com.whatsapp',
+    'title': 'Alice',
+    'text': 'Hey, are you free?',
+  },
+];
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const NotificationCaptureApp());
@@ -42,6 +97,10 @@ class _NotificationHomePageState extends State<NotificationHomePage> {
   late final NotificationListenerController _listenerController;
   late final NotificationUploader _uploader;
   late final NotificationSyncManager _syncManager;
+
+  // Injects fake events for testing without real app notifications.
+  final StreamController<dynamic> _fakeStream = StreamController<dynamic>();
+  int _fakeEventCounter = 0;
 
   StreamSubscription<NotificationRecord>? _listenerSub;
   List<NotificationRecord> _recent = const [];
@@ -81,11 +140,13 @@ class _NotificationHomePageState extends State<NotificationHomePage> {
 
     _listenerController = NotificationListenerController(
       interactionDetector: _interactionDetector,
+      notificationStream: _fakeStream.stream,
     );
 
     final storedNotifications = await _queueStore.readAll();
     _listenerSub = _listenerController.events.listen(_handleIncomingEvent);
-    await _listenerController.startIfGranted();
+    // Use startForTesting() since we're driving the stream ourselves.
+    _listenerController.startForTesting();
 
     final accessGranted = await _listenerController.isAccessGranted();
 
@@ -121,6 +182,41 @@ class _NotificationHomePageState extends State<NotificationHomePage> {
     });
   }
 
+  /// Pushes a fake post → removal pair into the controller stream.
+  /// Simulates a notification arriving and being dismissed after 2 seconds.
+  Future<void> _injectFakeEvent(Map<String, dynamic> config) async {
+    final id = 'fake-${++_fakeEventCounter}';
+    final pkg = config['package'] as String;
+    final title = config['title'] as String;
+    final text = config['text'] as String;
+    final canReply = config['canReply'] as bool? ?? false;
+
+    setState(() => _status = 'Injecting: ${config['label']}...');
+
+    // Post the notification.
+    _fakeStream.add(_FakeEvent(
+      packageName: pkg,
+      id: id,
+      hasRemoved: false,
+      title: title,
+      content: text,
+      canReply: canReply,
+    ));
+
+    // Simulate the driver dismissing it after 2 seconds.
+    await Future<void>.delayed(const Duration(seconds: 2));
+
+    // Remove the notification.
+    _fakeStream.add(_FakeEvent(
+      packageName: pkg,
+      id: id,
+      hasRemoved: true,
+      title: title,
+      content: text,
+      canReply: canReply,
+    ));
+  }
+
   Future<void> _requestAccess() async {
     setState(() => _status = 'Opening notification access settings...');
     final granted = await _listenerController.requestAccess();
@@ -147,6 +243,7 @@ class _NotificationHomePageState extends State<NotificationHomePage> {
     _listenerSub?.cancel();
     _listenerController.dispose();
     _syncManager.dispose();
+    _fakeStream.close();
     super.dispose();
   }
 
@@ -185,6 +282,31 @@ class _NotificationHomePageState extends State<NotificationHomePage> {
             const SizedBox(height: 12),
             Text(_status, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 16),
+            const Divider(height: 24),
+            Text(
+              'Inject test notification',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _kTestEvents.map((config) {
+                final isBlocked =
+                    !watchedPackages.contains(config['package'] as String);
+                return OutlinedButton(
+                  style: isBlocked
+                      ? OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red,
+                          side: const BorderSide(color: Colors.red),
+                        )
+                      : null,
+                  onPressed: () => _injectFakeEvent(config),
+                  child: Text(config['label'] as String),
+                );
+              }).toList(),
+            ),
+            const Divider(height: 24),
             Text(
               'Local queue (pending / failed uploads).',
               style: Theme.of(context).textTheme.titleMedium,
