@@ -4,7 +4,7 @@ description: >-
   to your server via HTTP with Bearer token auth and automatic retry.
   Enriches each notification with GPS speed, location, and driver interaction
   type (OPENED, DISMISSED, REPLIED, IGNORED) for driver behaviour analysis.
-version: 0.2.0
+version: 0.3.0
 homepage: https://github.com/kshitijraj-06/notification_sync_kit
 repository: https://github.com/kshitijraj-06/notification_sync_kit
 issue_tracker: https://github.com/kshitijraj-06/notification_sync_kit/issues
